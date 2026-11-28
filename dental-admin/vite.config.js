@@ -1,0 +1,3 @@
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+export default defineConfig({root:'dental-admin',base:'/admin/',plugins:[vue()],define:{'import.meta.env.VITE_PORTAL':JSON.stringify('staff')},server:{host:'127.0.0.1',port:5174,strictPort:true,fs:{allow:['..']},proxy:{'/api':'http://127.0.0.1:8080'}},build:{outDir:'../backend/src/main/resources/static/admin',emptyOutDir:true}});

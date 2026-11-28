@@ -1,0 +1,11 @@
+.git
+.build-cache
+.runtime
+node_modules
+**/node_modules
+backend/target
+backend/data
+backend/uploads
+backend/src/main/resources/static
+.env
+*.log

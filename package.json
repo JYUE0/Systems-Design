@@ -1,0 +1,1 @@
+{"name":"dental-system","private":true,"type":"module","scripts":{"dev:user":"vite --config dental-user/vite.config.js","dev:admin":"vite --config dental-admin/vite.config.js","build":"vite build --config dental-user/vite.config.js && vite build --config dental-admin/vite.config.js"},"dependencies":{"vue":"3.5.22"},"devDependencies":{"vite":"7.1.12","@vitejs/plugin-vue":"6.0.1"}}

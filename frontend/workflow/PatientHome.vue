@@ -1,0 +1,15 @@
+<script setup>
+import {computed} from 'vue';import MenuIcon from '../MenuIcon.vue';
+const {c}=defineProps({c:Object});
+const next=computed(()=>c.apptCache.filter(x=>['BOOKED','ARRIVED','IN_PROGRESS'].includes(x.status)).sort((a,b)=>({IN_PROGRESS:0,ARRIVED:1,BOOKED:2}[a.status]-{IN_PROGRESS:0,ARRIVED:1,BOOKED:2}[b.status])||a.work_date.localeCompare(b.work_date))[0]);
+const unpaid=computed(()=>c.billCache.filter(b=>b.status==='UNPAID'&&b.visit_status==='COMPLETED'));
+const shortcuts=[['doctors','预约挂号','选择科室、医生与时段'],['follow-up','复诊取号','根据既往就诊预约复诊'],['technical-booking','门诊医技预约','预约口腔检查时段'],['check-in','就诊报到','预约当日登记到诊'],['bills','门诊缴费','查看费用与结算记录']];
+</script>
+<template><div class="patient-home"><div class="patient-greeting"><div><span class="small-label">口腔诊所 · 就诊服务</span><h1>{{c.user?c.user.name+'，你好':'便捷就诊，从预约开始'}}</h1><p>提前安排就诊，随时查看本人的诊疗资料。</p></div><span class="clinic-symbol">✚</span></div>
+<section v-if="c.user&&next" class="next-appointment"><div class="section-heading"><h2>{{next.status==='IN_PROGRESS'?'正在接诊':next.status==='ARRIVED'?'已到诊，等待接诊':'最近的预约'}}</h2><span class="status" :class="next.status">{{c.labels[next.status]}}</span></div><h3>{{next.work_date}} <span>{{next.start_time.slice(0,5)}}—{{next.end_time.slice(0,5)}}</span></h3><p>{{next.department_name}} · {{next.doctor_name}}</p><div class="next-footer"><span>{{next.status==='BOOKED'?'请在预约当日通过就诊报到或前台登记到诊。':next.status==='ARRIVED'?'请在候诊区等待医生接诊。':'病历、处方与费用将随接诊更新。'}}</span><button class="primary" @click="c.go('appointments')">查看本次就诊</button></div></section>
+<section v-else class="next-appointment empty-appointment"><div><h2>{{c.user?'暂时没有待就诊预约':'预约挂号'}}</h2><p>{{c.user?'选择科室、医生和出诊时段，预约后在这里查看安排。':'先了解科室与出诊医生，确认时段后登录预约。'}}</p></div><button class="primary" @click="c.go('doctors')">去预约</button></section>
+<button v-if="unpaid.length" class="payment-reminder" @click="c.go('bills')"><span>你有 {{unpaid.length}} 笔待付款费用</span><b>查看明细</b></button>
+<section class="patient-services"><div class="section-heading"><h2>就诊服务</h2></div><div class="service-grid"><button v-for="s in shortcuts" :key="s[0]" @click="c.go(s[0])"><span class="service-icon"><MenuIcon :name="({'doctor-calendar':'schedules','service-prices':'services','visit-guide':'announcements'})[s[0]]||s[0]"/></span><h3>{{s[1]}}</h3><p>{{s[2]}}</p></button></div></section>
+<section v-if="c.catalog.banners.length" class="clinic-banner"><div><h2>{{c.currentBanner?.title}}</h2><p>{{c.currentBanner?.subtitle}}</p></div><img v-if="c.currentBanner?.image_url" :src="c.currentBanner.image_url" :alt="c.currentBanner.title"><span v-else class="banner-plus">＋</span></section>
+<section class="patient-notices"><div class="section-heading"><h2>诊所公告</h2></div><article v-for="n in c.catalog.announcements" :key="n.id"><h3>{{n.title}}<time>{{String(n.created_at).slice(0,10)}}</time></h3><p>{{n.content}}</p></article><p v-if="!c.catalog.announcements.length" class="muted">暂无公告。</p></section>
+</div></template>

@@ -1,0 +1,3 @@
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+export default defineConfig({root:'dental-user',base:'/user/',plugins:[vue()],define:{'import.meta.env.VITE_PORTAL':JSON.stringify('patient')},server:{host:'127.0.0.1',port:5173,strictPort:true,fs:{allow:['..']},proxy:{'/api':'http://127.0.0.1:8080'}},build:{outDir:'../backend/src/main/resources/static/user',emptyOutDir:true}});

@@ -1,0 +1,1 @@
+import {createApp} from 'vue';import App from '../frontend/App.vue';import '../frontend/style.css';import '../frontend/enterprise.css';import '../frontend/workflow.css';createApp(App).mount('#app');

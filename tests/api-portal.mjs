@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:8080';
+function session(){let cookie='';return async(path,method='GET',body,status=200)=>{const r=await fetch(base+'/api'+path,{method,headers:{Cookie:cookie,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];const d=await r.json();assert.equal(r.status,status,path+' '+JSON.stringify(d));return d;};}
+const admin=session(),p=session(),other=session();for(const [s,username]of[[admin,'admin'],[p,'demo_patient01'],[other,'demo_patient02']])await s('/auth/login','POST',{username,password:'Dental@2026'});
+console.log('demo reports',await admin('/admin/demo-reports','POST'));const reports=await p('/reports');assert.ok(reports.length>=2);assert.ok(reports[0].findings.length>30);await p('/reports/'+reports[0].id);await other('/reports/'+reports[0].id,'GET',null,403);
+const visits=await p('/visits');const complete=visits.find(v=>v.status==='COMPLETED');assert.ok(complete);const detail=await p('/visits/'+complete.id);assert.ok(detail.record.chief_complaint.length>3);assert.ok(detail.record.diagnosis);console.log('demo record:',JSON.stringify(detail.record));
+const card=await p('/patient-card');assert.match(card.number,/^DENTAL-\d{8}$/);
+const slots=await p('/public/technical-slots');assert.ok(slots.length>0);const slot=slots.find(x=>x.remaining>0);const booking=await p('/technical-appointments','POST',{slotId:slot.id});await p('/technical-appointments','POST',{slotId:slot.id},400);await other('/technical-appointments/'+booking.id+'/cancel','POST',null,403);await p('/technical-appointments/'+booking.id+'/cancel','POST');
+console.log('PASS portal API: populated reports and records, patient privacy, health card, technical booking/duplicate/cancellation');
